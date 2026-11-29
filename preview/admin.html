@@ -103,7 +103,7 @@ article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
 <section class="queue">
   <h2>Ticket queue</h2>
   <form id="filters" class="actions">
-    <label>Ticket ID <input id="query" maxlength="40" placeholder="DC-102"></label>
+    <label>Ticket ID <input id="query" maxlength="40"></label>
     <label>Status <select id="filter"><option value="">All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></label>
     <button>Search</button>
   </form>
@@ -117,7 +117,7 @@ article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
 </div>
 </div>
 </div>
-<script src="demo.js"></script>
+<script src="demo.js?v=empty"></script>
 <script>
 const byId = id => document.getElementById(id);
 let offset = 0;

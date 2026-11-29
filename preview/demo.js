@@ -1,17 +1,7 @@
-const previewKey = "dharashiv-ticket-preview-v1";
-const sample = ["DC-102","29 Nov 2026","Sample User","","Citizen / Customer","Medium","App Crash / Slow / UI Bug","Login","Android","The app closes when the login screen opens.","","","","Open",""];
+const previewKey = "dharashiv-ticket-preview-v2";
+localStorage.removeItem("dharashiv-ticket-preview-v1");
 function previewRows() {
-  const saved = localStorage.getItem(previewKey);
-  if (saved) {
-    const rows = JSON.parse(saved);
-    return rows.some(row => row[0] === sample[0]) ? rows : [...rows, [...sample]];
-  }
-  return [
-    ["DC-82C4E431FDFB4DA1A892442DAB24B438","29 Nov 2026","Sample User","","Citizen / Customer","Medium","Login / OTP / Registration Issue","Login","Android","Unable to log in to the app.","","","","Resolved","Sign-in was restored after updating the app."],
-    [...sample],
-    ["DC-101","28 Nov 2026","Sample User","","Citizen / Customer","Medium","App Crash / Slow / UI Bug","Home","Android","The app is slow when opening the home screen.","","","","In Progress",""],
-    ["DC-100","27 Nov 2026","Sample User","","Citizen / Customer","Low","Other / Remarks","Notifications","Android","Notifications do not appear on the device.","","","","Open",""]
-  ];
+  return JSON.parse(localStorage.getItem(previewKey) || "[]");
 }
 function previewSave(rows) { localStorage.setItem(previewKey, JSON.stringify(rows)); }
 async function previewRequest(_, options) {
@@ -22,7 +12,7 @@ async function previewRequest(_, options) {
     return {ok: true, json: async () => {
       if (!ticket) return {status:"not_found"};
       const result = {status:"ok",ticketStatus:ticket[13]};
-      if (ticket[0] === sample[0] || /^DC-[A-F0-9]{32}$/.test(ticket[0])) {
+      if (/^DC-[A-F0-9]{32}$/.test(ticket[0])) {
         result.ticket = {id:ticket[0],date:ticket[1],role:ticket[4],severity:ticket[5],categories:ticket[6],
           screen:ticket[7],device:ticket[8],description:ticket[9],remarks:ticket[10],attachmentName:ticket[11],resolution:ticket[14]};
       }
@@ -31,7 +21,8 @@ async function previewRequest(_, options) {
   }
   const id = "DC-" + payload.requestId.replace(/-/g, "").toUpperCase();
   if (!rows.some(row => row[0] === id)) {
-    const ticket = [...sample];
+    const ticket = Array(15).fill("");
+    ticket[13] = "Open";
     ticket[0] = id;
     ticket[1] = new Date().toLocaleDateString();
     ticket[4] = payload.role;
