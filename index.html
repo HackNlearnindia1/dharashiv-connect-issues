@@ -171,7 +171,7 @@
         <div class="grid-2">
           <div class="field">
             <label class="field-label" id="t_l_doc" for="docUpload">8. डॉक्युमेंट / स्क्रीनशॉट / फाइल अपलोड करा</label>
-            <input type="file" id="docUpload" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx" />
+            <input type="file" id="docUpload" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.txt,.csv,.xlsx" />
             <div class="hint" id="t_h_doc">स्क्रीनशॉट, PDF किंवा डॉक्युमेंट जोडा (~500KB पेक्षा लहान फाइल शीटसाठी उत्तम).</div>
             <div id="filePreview" class="attach-preview"></div>
           </div>
@@ -193,7 +193,9 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbznL9ngfRz2uzll2ePk-iDcf__5ATB0b9J12Nj5RNwPWWzizz8swbJhfDKvdwR_kcHZ/exec";
+    const SCRIPT_URL = ""; // Set to the new create-only Apps Script /exec URL.
+    const MAX_ATTACHMENT_BYTES = 500 * 1024;
+    let pendingSubmission = null;
 
     const I18N = {
       mr: {
@@ -427,25 +429,49 @@
       }
     }
 
-    document.getElementById("docUpload").addEventListener("change", function (e) {
-      const file = e.target.files[0];
-      currentAttachment = null;
-      if (!file) {
-        renderAttachmentPreview();
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        currentAttachment = {
+    function readAttachment(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("attachment"));
+        reader.onload = () => resolve({
           name: file.name,
           type: file.type,
-          sizeKB: Math.round(file.size / 1024),
-          dataUrl: ev.target.result
-        };
-        renderAttachmentPreview();
-      };
-      reader.readAsDataURL(file);
+          sizeKB: Math.ceil(file.size / 1024),
+          dataUrl: reader.result
+        });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const upload = document.getElementById("docUpload");
+    upload.addEventListener("change", async () => {
+      const file = upload.files[0];
+      currentAttachment = null;
+      renderAttachmentPreview();
+      if (!file) return;
+      try {
+        if (!file.size || file.size > MAX_ATTACHMENT_BYTES ||
+            !/\.(png|jpe?g|webp|pdf|docx?|txt|csv|xlsx)$/i.test(file.name)) {
+          throw new Error("attachment");
+        }
+        const attachment = await readAttachment(file);
+        if (upload.files[0] === file) {
+          currentAttachment = attachment;
+          renderAttachmentPreview();
+        }
+      } catch {
+        if (upload.files[0] === file) {
+          upload.value = "";
+          alert(messages[currentLang].attachment);
+        }
+      }
     });
+
+    const messages = {
+      mr: { attachment: "समर्थित फाइल निवडा (कमाल 500 KB) किंवा फाइलशिवाय पाठवा.", failed: "तिकीट क्रमांक मिळाला नाही. कृपया पुन्हा प्रयत्न करा.", offline: "तक्रार नोंदणी सध्या उपलब्ध नाही." },
+      hi: { attachment: "समर्थित फ़ाइल चुनें (अधिकतम 500 KB) या बिना फ़ाइल भेजें।", failed: "टिकट नंबर नहीं मिला। कृपया फिर कोशिश करें।", offline: "शिकायत दर्ज करने की सेवा अभी उपलब्ध नहीं है।" },
+      en: { attachment: "Choose a supported file up to 500 KB, or submit without it.", failed: "No ticket ID was received. Please try again.", offline: "Issue submission is currently unavailable." }
+    };
 
     document.getElementById("issueForm").addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -457,6 +483,16 @@
       }
 
       const btn = document.getElementById("t_btn_submit");
+      if (btn.disabled) return;
+      if (!SCRIPT_URL) {
+        alert(messages[currentLang].offline);
+        return;
+      }
+      if (upload.files.length && !currentAttachment) {
+        alert(messages[currentLang].attachment);
+        return;
+      }
+      document.getElementById("ticketBox").style.display = "none";
       btn.disabled = true;
       btn.textContent = t.submitting;
 
@@ -476,24 +512,23 @@
       };
 
       try {
+        const fingerprint = JSON.stringify(payload);
+        if (pendingSubmission?.fingerprint !== fingerprint) {
+          pendingSubmission = { fingerprint, requestId: crypto.randomUUID() };
+        }
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({ ...payload, requestId: pendingSubmission.requestId })
         });
-        const rawText = await res.text();
-        let data = {};
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error("HTTP " + res.status + " | Non-JSON response: " + rawText.slice(0, 200));
+        const data = await res.json();
+        if (!res.ok || data?.status !== "ok" ||
+            typeof data.id !== "string" || !/^DC-[A-F0-9]{32}$/.test(data.id)) {
+          throw new Error("Missing ticket confirmation");
         }
-
-        if (!res.ok || data.status !== "ok") {
-          throw new Error("HTTP " + res.status + " | " + (data.message || rawText.slice(0, 200)));
-        }
-
-        const ticketId = data.id || "DC-NEW";
+        const ticketId = data.id;
+        pendingSubmission = null;
 
         const box = document.getElementById("ticketBox");
         box.style.display = "block";
@@ -507,11 +542,11 @@
         currentAttachment = null;
         renderAttachmentPreview();
         applyLanguage(currentLang);
-      } catch (err) {
-        alert("Error Code / Details: " + (err && err.message ? err.message : String(err)));
+      } catch {
+        alert(messages[currentLang].failed);
       } finally {
         btn.disabled = false;
-        btn.textContent = t.submit;
+        btn.textContent = I18N[currentLang].submit;
       }
     });
 
