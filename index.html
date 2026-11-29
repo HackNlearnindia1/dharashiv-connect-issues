@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dharashiv Connect – Issue & Resolution Form</title>
+  <title>Dharashiv Connect Apps</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -60,7 +60,16 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .field { margin-bottom: 14px; }
     label.field-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
-    .whatsapp-contact { margin: 0 0 16px; }
+    .whatsapp-contact { margin: 0 0 10px; }
+    .whatsapp-contact-bottom { margin: 10px 0 0; }
+    .whatsapp-contact-bottom a { width: 100%; text-align: center; }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      header, .card { padding: 14px; }
+      header { margin-bottom: 10px; gap: 8px; }
+      .grid-2 { gap: 0; }
+      .field { margin-bottom: 10px; }
+    }
     .whatsapp-contact a {
       display: inline-block;
       padding: 10px 14px;
@@ -126,8 +135,8 @@
   <div class="container">
     <header>
       <div>
-        <h1 id="t_title">Dharashiv Connect – Issue & Resolution Form</h1>
-        <p id="t_subtitle">समस्या, बग, बदल किंवा डॉक्युमेंट/स्क्रीनशॉट अपलोड करा</p>
+        <h1 id="t_title">Dharashiv Connect Apps</h1>
+        <p id="t_subtitle">तक्रार नोंदवा किंवा सुधारणा सुचवा.</p>
       </div>
       <div class="lang-bar">
         <span id="t_lang_label" style="font-size:0.84rem; font-weight:600;">भाषा:</span>
@@ -140,11 +149,11 @@
     </header>
 
     <p class="whatsapp-contact">
-      <a href="https://wa.me/919823532733"><span id="t_whatsapp">WhatsApp मदत</span> · +91 98235 32733</a>
+      <a href="https://wa.me/919823532733"><span data-whatsapp-label>WhatsApp सहाय्य</span> · +91 98235 32733</a>
     </p>
 
     <section class="card">
-      <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">समस्या / बदल नोंदवा</h2>
+      <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">तक्रार किंवा सूचना</h2>
       <form id="issueForm">
         <div class="grid-2">
           <div class="field">
@@ -174,7 +183,7 @@
         </div>
 
         <div class="field">
-          <label class="field-label" id="t_l_screen" for="screenName">6. अॅपमधील स्क्रीन / पेज / विभाग</label>
+          <label class="field-label" id="t_l_screen" for="screenName">6. Apps मधील स्क्रीन किंवा विभाग</label>
           <input type="text" id="screenName" />
         </div>
 
@@ -187,7 +196,7 @@
           <div class="field">
             <label class="field-label" id="t_l_doc" for="docUpload">8. डॉक्युमेंट / स्क्रीनशॉट / फाइल अपलोड करा</label>
             <input type="file" id="docUpload" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx" />
-            <div class="hint" id="t_h_doc">स्क्रीनशॉट, PDF किंवा डॉक्युमेंट जोडा (~500KB पेक्षा लहान फाइल शीटसाठी उत्तम).</div>
+            <div class="hint" id="t_h_doc">स्क्रीनशॉट, PDF किंवा दस्तऐवज जोडा. शक्यतो 500 KB पर्यंतची फाइल वापरा.</div>
             <div id="filePreview" class="attach-preview"></div>
           </div>
           <div class="field">
@@ -200,8 +209,11 @@
           </div>
         </div>
 
-        <button type="submit" class="btn" id="t_btn_submit">समस्या नोंदवा (Submit)</button>
+        <button type="submit" class="btn" id="t_btn_submit">तक्रार पाठवा</button>
       </form>
+      <p class="whatsapp-contact whatsapp-contact-bottom">
+        <a href="https://wa.me/919823532733"><span data-whatsapp-label>WhatsApp सहाय्य</span> · +91 98235 32733</a>
+      </p>
 
       <div id="ticketBox" class="ticket-box"></div>
     </section>
@@ -212,10 +224,10 @@
 
     const I18N = {
       mr: {
-        title: "Dharashiv Connect – Issue & Resolution Form",
-        subtitle: "समस्या, बग, बदल किंवा डॉक्युमेंट/स्क्रीनशॉट अपलोड करा",
+        title: "Dharashiv Connect Apps",
+        subtitle: "तक्रार नोंदवा किंवा सुधारणा सुचवा.",
         langLabel: "भाषा:",
-        heading: "समस्या / बदल नोंदवा",
+        heading: "तक्रार किंवा सूचना",
         lName: "1. पूर्ण नाव *",
         pName: "तुमचे पूर्ण नाव लिहा",
         lPhone: "2. मोबाईल / WhatsApp नंबर *",
@@ -244,28 +256,28 @@
           { val: "Existing Feature Changes", label: "सध्याच्या फीचरमध्ये बदल" },
           { val: "Other / Remarks", label: "इतर / रिमार्क्स" }
         ],
-        lScreen: "6. अॅपमधील स्क्रीन / पेज / विभाग",
+        lScreen: "6. Apps मधील स्क्रीन किंवा विभाग",
         pScreen: "उदा. Login Screen, Merchant Dashboard, Category Page",
         lDesc: "7. समस्या किंवा बदलाचा सविस्तर तपशील *",
         pDesc: "नेमकी कोणती समस्या येत आहे किंवा कोणता बदल हवा आहे, ते सविस्तर लिहा...",
         lDoc: "8. डॉक्युमेंट / स्क्रीनशॉट / फाइल अपलोड करा",
-        hDoc: "स्क्रीनशॉट, PDF किंवा डॉक्युमेंट जोडा (~500KB पेक्षा लहान फाइल शीटसाठी उत्तम).",
+        hDoc: "स्क्रीनशॉट, PDF किंवा दस्तऐवज जोडा. शक्यतो 500 KB पर्यंतची फाइल वापरा.",
         lDev: "9. डिव्हाइस मॉडेल आणि Android व्हर्जन",
         pDev: "उदा. Redmi Note 10 Pro, Android 13",
         lRem: "10. अतिरिक्त रिमार्क्स",
         pRem: "कोणतीही अतिरिक्त माहिती असल्यास लिहा",
-        submit: "समस्या नोंदवा (Submit)",
-        submitting: "सेव्ह होत आहे...",
+        submit: "तक्रार पाठवा",
+        submitting: "पाठवत आहे…",
         alertCat: "कृपया किमान एक प्रकार (Category) निवडा.",
-        successTitle: "समस्या Google Sheet मध्ये यशस्वीपणे नोंदवली गेली!",
-        ticketLine: "Ticket ID: <strong>#{id}</strong> | Status: <strong>Open</strong>",
-        successNote: "तुमची तक्रार/सूचना सेव्ह झाली आहे. लवकरच कार्यवाही केली जाईल.",
+        successTitle: "आपली तक्रार प्राप्त झाली आहे.",
+        ticketLine: "तक्रार क्रमांक <strong>#{id}</strong> · <strong>स्थिती: नोंद झाली</strong>",
+        successNote: "पुढील संपर्कासाठी तक्रार क्रमांक जतन करा.",
         attImg: "जोडलेला फोटो: {name} ({size} KB)",
         attDoc: "जोडलेली फाइल: {name} ({size} KB)"
       },
       hi: {
-        title: "Dharashiv Connect – Issue & Resolution Form",
-        subtitle: "समस्या, बग, बदलाव या डॉक्यूमेंट/स्क्रीनशॉट अपलोड करें",
+        title: "Dharashiv Connect Apps",
+        subtitle: "शिकायत दर्ज करें या सुधार सुझाएँ।",
         langLabel: "भाषा:",
         heading: "समस्या / बदलाव दर्ज करें",
         lName: "1. पूरा नाम *",
@@ -301,7 +313,7 @@
         lDesc: "7. समस्या या बदलाव का विस्तृत विवरण *",
         pDesc: "क्या समस्या आ रही है या आपको क्या बदलाव चाहिए, विस्तार से लिखें...",
         lDoc: "8. डॉक्यूमेंट / स्क्रीनशॉट / फाइल अपलोड करें",
-        hDoc: "स्क्रीनशॉट, PDF या डॉक्यूमेंट अटैच करें (~500KB से छोटी फाइल शीट के लिए बेहतर).",
+        hDoc: "स्क्रीनशॉट, PDF या दस्तावेज़ जोड़ें। 500 KB तक की फ़ाइल बेहतर रहेगी।",
         lDev: "9. डिवाइस मॉडल और Android वर्जन",
         pDev: "उदा. Redmi Note 10 Pro, Android 13",
         lRem: "10. अतिरिक्त रिमार्क्स",
@@ -309,15 +321,15 @@
         submit: "समस्या दर्ज करें (Submit)",
         submitting: "सेव हो रहा है...",
         alertCat: "कृपया कम से कम एक श्रेणी चुनें।",
-        successTitle: "समस्या Google Sheet में सफलतापूर्वक दर्ज हो गई!",
-        ticketLine: "Ticket ID: <strong>#{id}</strong> | Status: <strong>Open</strong>",
-        successNote: "आपकी रिपोर्ट सेव कर ली गई है। जल्द ही समाधान किया जाएगा।",
+        successTitle: "आपकी शिकायत प्राप्त हो गई है।",
+        ticketLine: "टिकट नंबर <strong>#{id}</strong> · <strong>स्थिति: दर्ज</strong>",
+        successNote: "आगे के संपर्क के लिए टिकट नंबर सुरक्षित रखें।",
         attImg: "अटैच फोटो: {name} ({size} KB)",
         attDoc: "अटैच फाइल: {name} ({size} KB)"
       },
       en: {
-        title: "Dharashiv Connect – Issue & Resolution Form",
-        subtitle: "Report an issue, bug, requested change, or upload a document/screenshot",
+        title: "Dharashiv Connect Apps",
+        subtitle: "Report an issue or suggest an improvement.",
         langLabel: "Language:",
         heading: "Report an Issue or Change Request",
         lName: "1. Full Name *",
@@ -353,7 +365,7 @@
         lDesc: "7. Detailed Description of Issue or Change *",
         pDesc: "Describe the issue or requested change in detail...",
         lDoc: "8. Upload Document / Screenshot / File",
-        hDoc: "Attach a screenshot, PDF, or document (~500KB or smaller recommended for Sheet).",
+        hDoc: "Attach a screenshot, PDF, or document. Files up to 500 KB are recommended.",
         lDev: "9. Device Model & Android Version",
         pDev: "e.g. Redmi Note 10 Pro, Android 13",
         lRem: "10. Additional Remarks",
@@ -361,9 +373,9 @@
         submit: "Submit Issue",
         submitting: "Saving...",
         alertCat: "Please select at least one category.",
-        successTitle: "Issue Saved to Google Sheet Successfully!",
+        successTitle: "We’ve received your report.",
         ticketLine: "Ticket ID: <strong>#{id}</strong> | Status: <strong>Open</strong>",
-        successNote: "Your report has been saved. Our team will review it shortly.",
+        successNote: "Keep your ticket ID for follow-up.",
         attImg: "Attached Image: {name} ({size} KB)",
         attDoc: "Attached File: {name} ({size} KB)"
       }
@@ -377,9 +389,10 @@
       document.documentElement.lang = currentLang;
       const t = I18N[currentLang];
 
-      document.getElementById("t_whatsapp").textContent = {
-        mr: "WhatsApp मदत", hi: "WhatsApp सहायता", en: "WhatsApp support"
-      }[currentLang];
+      const whatsappLabel = { mr: "WhatsApp सहाय्य", hi: "WhatsApp सहायता", en: "WhatsApp support" }[currentLang];
+      document.querySelectorAll("[data-whatsapp-label]").forEach(label => {
+        label.textContent = whatsappLabel;
+      });
       document.getElementById("t_title").textContent = t.title;
       document.getElementById("t_subtitle").textContent = t.subtitle;
       document.getElementById("t_lang_label").textContent = t.langLabel;
@@ -526,7 +539,11 @@
         renderAttachmentPreview();
         applyLanguage(currentLang);
       } catch (err) {
-        alert("Error Code / Details: " + (err && err.message ? err.message : String(err)));
+        alert({
+          mr: "तक्रार पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+          hi: "शिकायत भेजी नहीं जा सकी। कृपया फिर कोशिश करें।",
+          en: "We couldn’t submit your report. Please try again."
+        }[currentLang]);
       } finally {
         btn.disabled = false;
         btn.textContent = t.submit;
