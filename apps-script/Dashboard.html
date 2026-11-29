@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base target="_top">
+<title>Dharashiv Connect Tickets</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:24px;color:#152631;background:#f6f8fa}
+header,nav,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}
+article{margin:12px 0;padding:16px;background:white;border:1px solid #cdd8df;border-radius:8px}
+textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+button,select{font:inherit;padding:6px 10px}p{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#06589d}
+</style>
+</head>
+<body>
+<header><h1>Dharashiv Connect Tickets</h1><a id="sheet" hidden>Open Google Sheet</a></header>
+<form id="filters" class="actions"><label>Ticket ID <input id="query" maxlength="40"></label><label>Status <select id="filter"><option value="">All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></label><button>Search</button></form>
+<nav><button id="previous" disabled>Previous</button><button id="next" disabled>Next</button><button id="refresh">Refresh</button></nav>
+<p id="message" role="status"></p>
+<main id="tickets"></main>
+<script>
+const byId = id => document.getElementById(id);
+let offset = 0;
+function add(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+function load(start) {
+  byId('message').textContent = 'Loading tickets…';
+  const search = byId('filters').querySelector('button');
+  search.disabled = true;
+  ['previous', 'next', 'refresh'].forEach(id => { byId(id).disabled = true; });
+  google.script.run.withSuccessHandler(result => {
+    offset = result.offset;
+    const sheet = byId('sheet');
+    sheet.href = result.sheetUrl;
+    sheet.hidden = false;
+    byId('previous').disabled = offset === 0;
+    byId('next').disabled = offset + result.rows.length >= result.total;
+    byId('refresh').disabled = false;
+    search.disabled = false;
+    const panel = byId('tickets');
+    panel.replaceChildren();
+    byId('message').textContent = result.total ? (offset + 1) + '–' + (offset + result.rows.length) + ' of ' + result.total : 'No tickets yet.';
+    result.rows.forEach(row => {
+      const article = add(panel, 'article', '');
+      add(article, 'h2', row[0]);
+      add(article, 'p', [row[1], row[4], row[5], row[6]].filter(Boolean).join(' · '));
+      const details = add(article, 'details', '');
+      add(details, 'summary', 'Ticket details');
+      add(details, 'p', [row[2], row[3], row[7], row[8]].filter(Boolean).join(' · '));
+      add(details, 'p', row[9]);
+      if (row[10]) add(details, 'p', row[10]);
+      if (row[11] && row[12]) {
+        const link = add(details, 'a', 'Open attachment: ' + row[11]);
+        link.href = row[12];
+        link.target = '_blank';
+        link.rel = 'noopener';
+      } else if (row[11]) {
+        const legacy = add(details, 'button', 'Preview saved screenshot');
+        legacy.type = 'button';
+        const feedback = add(details, 'p', '');
+        legacy.onclick = () => {
+          legacy.disabled = true;
+          google.script.run.withSuccessHandler(url => {
+            if (url) {
+              const image = add(details, 'img', '');
+              image.alt = row[11];
+              image.style.maxWidth = '100%';
+              image.src = url;
+            } else {
+              feedback.textContent = 'Open the Google Sheet to view this attachment.';
+            }
+          }).withFailureHandler(() => {
+            feedback.textContent = 'Unable to load the screenshot.';
+            legacy.disabled = false;
+          }).getTicketScreenshot(row[0]);
+        };
+      }
+      const label = add(article, 'label', 'Status ');
+      const status = add(label, 'select', '');
+      ['Open', 'In Progress', 'Resolved'].forEach(value => {
+        const option = add(status, 'option', value);
+        option.selected = value === row[13];
+      });
+      const notes = add(add(article, 'label', 'Resolution'), 'textarea', '');
+      notes.value = row[14] || '';
+      const save = add(article, 'button', 'Save');
+      const feedback = add(article, 'p', '');
+      feedback.setAttribute('role', 'status');
+      save.onclick = () => {
+        save.disabled = true;
+        feedback.textContent = 'Saving…';
+        google.script.run.withSuccessHandler(() => {
+          feedback.textContent = 'Saved.';
+          save.disabled = false;
+        }).withFailureHandler(error => {
+          feedback.textContent = error.message || 'Unable to save.';
+          save.disabled = false;
+        }).updateTicket(row[0], status.value, notes.value);
+      };
+    });
+  }).withFailureHandler(error => {
+    byId('message').textContent = error.message || 'Unable to load tickets.';
+    byId('refresh').disabled = false;
+    search.disabled = false;
+  }).listTickets(start, byId('query').value, byId('filter').value);
+}
+byId('filters').onsubmit = event => { event.preventDefault(); load(0); };
+byId('filter').onchange = () => { if (!byId('refresh').disabled) load(0); };
+byId('previous').onclick = () => load(Math.max(0, offset - 25));
+byId('next').onclick = () => load(offset + 25);
+byId('refresh').onclick = () => load(offset);
+load(0);
+</script>
+</body>
+</html>

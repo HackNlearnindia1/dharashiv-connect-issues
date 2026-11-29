@@ -97,6 +97,13 @@
       .grid-2 { gap: 0; }
       .field { margin-bottom: 10px; }
     }
+    .ticket-tracker { margin-bottom: 12px; }
+    .ticket-tracker summary { cursor: pointer; font-weight: 700; color: var(--primary-dark); }
+    .tracker-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
+    .tracker-fields label { flex: 1 1 190px; }
+    .tracker-fields .btn { width: auto; }
+    #trackResult { margin-top: 8px; }
+    #trackReceipt { margin-top: 8px; width: auto; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     input[type="text"], input[type="tel"], select, textarea {
       width: 100%;
@@ -165,6 +172,16 @@
       </div>
     </header>
 
+    <details class="card ticket-tracker" id="ticketTracker">
+      <summary id="trackHeading">तक्रारीची स्थिती पहा</summary>
+      <form id="trackForm" class="tracker-fields">
+        <label for="trackId"><span id="trackLabel">तक्रार क्रमांक</span>
+          <input type="text" id="trackId" placeholder="DC-102" maxlength="35" autocomplete="off" spellcheck="false" required />
+        </label>
+        <button type="submit" class="btn" id="trackSubmit">स्थिती पहा</button>
+      </form>
+      <p id="trackResult" role="status"></p>
+    </details>
     <section class="card">
       <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">तक्रार किंवा सूचना</h2>
       <form id="issueForm">
@@ -398,10 +415,72 @@
     let currentLang = "mr";
     let currentAttachment = null;
 
+    const tracking = {
+      mr: ["तक्रारीची स्थिती पहा", "तक्रार क्रमांक", "स्थिती पहा", "प्राप्त झाली", "कार्यवाही सुरू आहे", "निकाली काढली", "तक्रार सापडली नाही.", "योग्य तक्रार क्रमांक टाका.", "स्थिती पाहता आली नाही. पुन्हा प्रयत्न करा."],
+      hi: ["शिकायत की स्थिति देखें", "टिकट नंबर", "स्थिति देखें", "प्राप्त हुई", "काम जारी है", "हल हुई", "शिकायत नहीं मिली।", "सही टिकट नंबर डालें।", "स्थिति नहीं मिल सकी। फिर कोशिश करें।"],
+      en: ["Track your request", "Ticket ID", "Check status", "Received", "In progress", "Resolved", "Ticket not found.", "Enter a valid ticket ID.", "Unable to check status. Please try again."]
+    };
+    const tracker = document.getElementById("ticketTracker");
+    const trackForm = document.getElementById("trackForm");
+    const trackId = document.getElementById("trackId");
+    const trackSubmit = document.getElementById("trackSubmit");
+    const trackResult = document.getElementById("trackResult");
+    const ticketPattern = /^DC-(?:[0-9]{1,12}|[A-F0-9]{32})$/;
+    let trackingResult = null;
+    let pendingSubmission = null;
+    function renderTracking() {
+      const t = tracking[currentLang];
+      document.getElementById("trackHeading").textContent = t[0];
+      document.getElementById("trackLabel").textContent = t[1];
+      trackSubmit.textContent = t[2];
+      const receipt = document.getElementById("trackReceipt");
+      if (receipt) receipt.textContent = t[2];
+      trackResult.textContent = trackingResult ? t[trackingResult] : "";
+    }
+
+    trackForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (trackSubmit.disabled) return;
+      const id = trackId.value.trim().toUpperCase();
+      if (!ticketPattern.test(id)) {
+        trackingResult = 7;
+        renderTracking();
+        return;
+      }
+      trackSubmit.disabled = true;
+      trackId.readOnly = true;
+      trackingResult = null;
+      renderTracking();
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({ action: "track", id })
+        });
+        if (!response.ok) throw new Error("Tracking failed");
+        const data = await response.json();
+        const states = new Map([["Open", 3], ["In Progress", 4], ["Resolved", 5]]);
+        trackingResult = data.status === "not_found" ? 6 :
+          data.status === "ok" ? (states.get(data.ticketStatus) ?? 8) : 8;
+      } catch {
+        trackingResult = 8;
+      } finally {
+        trackSubmit.disabled = false;
+        trackId.readOnly = false;
+        renderTracking();
+      }
+    });
+    trackId.addEventListener("input", () => {
+      trackingResult = null;
+      renderTracking();
+    });
+
     function applyLanguage(lang) {
       currentLang = I18N[lang] ? lang : "mr";
       document.documentElement.lang = currentLang;
       const t = I18N[currentLang];
+      renderTracking();
 
       document.getElementById("t_contact_hint").textContent = {
         mr: "आणखी मदत हवी आहे?", hi: "और मदद चाहिए?", en: "Need more help?"
@@ -478,8 +557,16 @@
         renderAttachmentPreview();
         return;
       }
+      if (!file.size || file.size > 500 * 1024) {
+        e.target.value = "";
+        renderAttachmentPreview();
+        alert({ mr: "500 KB पर्यंतची फाइल निवडा.", hi: "500 KB तक की फ़ाइल चुनें।", en: "Choose a file up to 500 KB." }[currentLang]);
+        return;
+      }
+      renderAttachmentPreview();
       const reader = new FileReader();
       reader.onload = function (ev) {
+        if (e.target.files[0] !== file) return;
         currentAttachment = {
           name: file.name,
           type: file.type,
@@ -501,6 +588,11 @@
       }
 
       const btn = document.getElementById("t_btn_submit");
+      if (btn.disabled) return;
+      if (document.getElementById("docUpload").files.length && !currentAttachment) {
+        alert({ mr: "फाइल तयार होईपर्यंत थांबा किंवा ती काढा.", hi: "फ़ाइल तैयार होने तक रुकें या उसे हटाएँ।", en: "Wait for the attachment to load or remove it." }[currentLang]);
+        return;
+      }
       btn.disabled = true;
       btn.textContent = t.submitting;
 
@@ -520,10 +612,15 @@
       };
 
       try {
+        const fingerprint = JSON.stringify(payload);
+        if (pendingSubmission?.fingerprint !== fingerprint) {
+          pendingSubmission = { fingerprint, requestId: crypto.randomUUID() };
+        }
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({ ...payload, requestId: pendingSubmission.requestId })
         });
         const rawText = await res.text();
         let data = {};
@@ -537,7 +634,9 @@
           throw new Error("HTTP " + res.status + " | " + (data.message || rawText.slice(0, 200)));
         }
 
-        const ticketId = data.id || "DC-NEW";
+        const ticketId = data.id;
+        if (typeof ticketId !== "string" || !ticketPattern.test(ticketId)) throw new Error("Missing ticket ID");
+        pendingSubmission = null;
 
         const box = document.getElementById("ticketBox");
         box.style.display = "block";
@@ -547,6 +646,18 @@
           ${escapeHtml(t.successNote)}
         `;
 
+        const receipt = document.createElement("button");
+        receipt.id = "trackReceipt";
+        receipt.type = "button";
+        receipt.className = "btn";
+        receipt.onclick = () => {
+          if (trackSubmit.disabled) return;
+          tracker.open = true;
+          trackId.value = ticketId;
+          trackId.focus();
+          trackForm.requestSubmit();
+        };
+        box.append(document.createElement("br"), receipt);
         e.target.reset();
         currentAttachment = null;
         renderAttachmentPreview();
