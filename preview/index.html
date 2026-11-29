@@ -202,6 +202,7 @@
         </label>
         <button type="submit" class="btn" id="trackSubmit">स्थिती पहा</button>
       </form>
+      <p class="hint" id="sampleTrackHint">नमुना तक्रार क्रमांक: DC-102</p>
       <p id="trackResult" role="status"></p>
       <ol class="ticket-stages" id="ticketStages" hidden></ol>
       <dl id="trackDetails" hidden></dl>
@@ -274,7 +275,7 @@
     </section>
   </div>
 
-  <script src="demo.js"></script>
+  <script src="demo.js?v=sample102"></script>
   <script>
     const SCRIPT_URL = "/preview/";
 
@@ -472,6 +473,9 @@
       document.getElementById("supportHeading").textContent = currentLang === "en" ? "Support" : "सपोर्ट";
       reportButton.textContent = {mr:"तक्रार नोंदवा",hi:"शिकायत दर्ज करें",en:"Report an issue"}[currentLang];
       trackingButton.textContent = t[0];
+      document.getElementById("sampleTrackHint").textContent = {
+        mr: "नमुना तक्रार क्रमांक: DC-102", hi: "नमूना टिकट नंबर: DC-102", en: "Sample ticket ID: DC-102"
+      }[currentLang];
       const stages = document.getElementById("ticketStages");
       stages.replaceChildren();
       stages.hidden = !(trackingResult >= 3 && trackingResult <= 5);
@@ -773,11 +777,7 @@
     }
 
     applyLanguage("mr");
-    if (new URLSearchParams(location.search).get("view") === "track") {
-      showPanel(true);
-      trackId.value = "DC-82C4E431FDFB4DA1A892442DAB24B438";
-      trackForm.requestSubmit();
-    }
+    if (new URLSearchParams(location.search).get("view") === "track") showPanel(true);
   </script>
 </body>
 </html>

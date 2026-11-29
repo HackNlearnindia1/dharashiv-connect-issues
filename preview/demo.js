@@ -2,7 +2,10 @@ const previewKey = "dharashiv-ticket-preview-v1";
 const sample = ["DC-102","29 Nov 2026","Sample User","","Citizen / Customer","Medium","App Crash / Slow / UI Bug","Login","Android","The app closes when the login screen opens.","","","","Open",""];
 function previewRows() {
   const saved = localStorage.getItem(previewKey);
-  if (saved) return JSON.parse(saved);
+  if (saved) {
+    const rows = JSON.parse(saved);
+    return rows.some(row => row[0] === sample[0]) ? rows : [...rows, [...sample]];
+  }
   return [
     ["DC-82C4E431FDFB4DA1A892442DAB24B438","29 Nov 2026","Sample User","","Citizen / Customer","Medium","Login / OTP / Registration Issue","Login","Android","Unable to log in to the app.","","","","Resolved","Sign-in was restored after updating the app."],
     [...sample],
@@ -19,7 +22,7 @@ async function previewRequest(_, options) {
     return {ok: true, json: async () => {
       if (!ticket) return {status:"not_found"};
       const result = {status:"ok",ticketStatus:ticket[13]};
-      if (/^DC-[A-F0-9]{32}$/.test(ticket[0])) {
+      if (ticket[0] === sample[0] || /^DC-[A-F0-9]{32}$/.test(ticket[0])) {
         result.ticket = {id:ticket[0],date:ticket[1],role:ticket[4],severity:ticket[5],categories:ticket[6],
           screen:ticket[7],device:ticket[8],description:ticket[9],remarks:ticket[10],attachmentName:ticket[11],resolution:ticket[14]};
       }
