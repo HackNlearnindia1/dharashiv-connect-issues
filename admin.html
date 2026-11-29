@@ -110,11 +110,11 @@
       <form id="adminLoginForm">
         <div class="field">
           <label for="adminEmail">Admin Email</label>
-          <input type="email" id="adminEmail" required placeholder="dhelerajendra733@gmail.com" />
+          <input type="email" id="adminEmail" name="username" autocomplete="username" inputmode="email" required />
         </div>
         <div class="field">
           <label for="adminPass">Password</label>
-          <input type="password" id="adminPass" required placeholder="तुमचा पासवर्ड टाका" />
+          <input type="password" id="adminPass" name="password" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn" style="width:100%;">Login to Tracking Dashboard</button>
         <div id="loginError" style="color: var(--danger); margin-top: 10px; font-size: 0.9rem;"></div>
