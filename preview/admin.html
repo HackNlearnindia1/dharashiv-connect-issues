@@ -54,19 +54,51 @@ article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
 .ticket-list .ticket-meta{grid-column:1/-1;font-weight:400}
 .ticket-list .status-badge{align-self:start}
 @media(max-width:720px){.ticket-workspace{grid-template-columns:1fr}}
+
+.workspace{width:min(1440px,calc(100% - 24px))}
+.hero{position:relative;border-radius:12px 12px 0 0;padding:18px 22px;background:linear-gradient(110deg,#0b204d,#1455df)}
+.hero h1{font-size:clamp(1.45rem,4vw,2rem)}
+.hero p{font-size:1rem}
+.dashboard-shell{display:grid;grid-template-columns:152px minmax(0,1fr);border:1px solid #d8e3f3;border-top:0;border-radius:0 0 12px 12px;background:#edf3fc;overflow:hidden}
+.dashboard-nav{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:12px 8px;background:#e3ecf9;border-right:1px solid #d4e1f4}
+.dashboard-nav a{padding:8px 10px;border-radius:7px;text-decoration:none;color:#142d57;font-weight:650;font-size:.88rem}
+.dashboard-nav a:first-child{background:#102c60;color:#fff}
+.dashboard-nav a:hover{outline:1px solid #6c8fc4}
+.dashboard-content{min-width:0;padding:12px}
+.dashboard-content .stats{margin-top:0}
+.stat{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:0 10px}
+.stat::before{content:attr(data-icon);grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:var(--tint);color:var(--ink);font-size:1.2rem}
+.stat strong{line-height:1.2}
+.ticket-workspace{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.ticket-list{display:block}
+.ticket-list button,.queue-columns{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,1.6fr) minmax(74px,.8fr) minmax(65px,.8fr);gap:6px 8px;align-items:center}
+.queue-columns{padding:8px 9px;border-radius:6px;background:#e8eef8;font-size:.73rem;font-weight:700}
+.ticket-list button{border:0;border-bottom:1px solid #e1e8f4;border-radius:0;padding:8px 9px;font-size:.8rem}
+.ticket-list button strong{color:#154ec5}
+.ticket-list button[aria-pressed=true]{background:#e4eeff;border-color:#d6e5fe}
+.ticket-list .ticket-meta{grid-column:auto;font-size:.75rem}
+.ticket-list .status-badge{width:max-content;max-width:100%;font-size:.72rem;align-self:center}
+.ticket-panel-heading{font-size:1.05rem;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #dfe6f2}
+@media(max-width:1000px){.dashboard-shell{grid-template-columns:112px minmax(0,1fr)}.ticket-workspace{grid-template-columns:1fr}}
+@media(max-width:640px){.dashboard-shell{grid-template-columns:1fr}.dashboard-nav{flex-direction:row;border-right:0;border-bottom:1px solid #d4e1f4}.dashboard-content{padding:8px}.stat{display:block}.stat::before{display:none}.ticket-list button,.queue-columns{grid-template-columns:minmax(76px,1fr) minmax(78px,1.4fr) minmax(73px,1fr)}.queue-date{display:none}}
 </style>
 </head>
 <body>
 <div class="workspace">
 <header class="hero">
-  <div><h1>Dharashiv Connect Apps</h1><p>Admin dashboard · Preview with sample tickets</p></div>
+  <div><h1>Dharashiv Connect Apps</h1><p>Admin Dashboard</p></div>
   <a href="./">Open user form</a>
   <a id="sheet" hidden>Open Google Sheet</a>
 </header>
-<section class="stats" aria-label="Ticket overview">
-  <button type="button" class="stat open" data-status="Open" aria-pressed="false"><span>Open</span><strong id="openCount">0</strong></button>
-  <button type="button" class="stat progress" data-status="In Progress" aria-pressed="false"><span>In Progress</span><strong id="progressCount">0</strong></button>
-  <button type="button" class="stat resolved" data-status="Resolved" aria-pressed="false"><span>Resolved</span><strong id="resolvedCount">0</strong></button>
+<div class="dashboard-shell">
+<nav class="dashboard-nav" aria-label="Admin navigation">
+  <a href="#overview">Dashboard</a><a href="#ticketQueue">Tickets</a>
+</nav>
+<div class="dashboard-content">
+<section class="stats" id="overview" aria-label="Ticket overview">
+  <button type="button" class="stat open" data-icon="▤" data-status="Open" aria-pressed="false"><span>Open</span><strong id="openCount">0</strong></button>
+  <button type="button" class="stat progress" data-icon="◷" data-status="In Progress" aria-pressed="false"><span>In Progress</span><strong id="progressCount">0</strong></button>
+  <button type="button" class="stat resolved" data-icon="✓" data-status="Resolved" aria-pressed="false"><span>Resolved</span><strong id="resolvedCount">0</strong></button>
 </section>
 <section class="queue">
   <h2>Ticket queue</h2>
@@ -79,9 +111,11 @@ article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
   <p id="message" role="status"></p>
 </section>
 <main class="ticket-workspace">
-  <section class="queue"><h2>Tickets</h2><div class="ticket-list" id="ticketList"></div></section>
+  <section class="queue" id="ticketQueue"><h2>Ticket Queue</h2><div class="queue-columns" aria-hidden="true"><span>Ticket ID</span><span>Issue summary</span><span>Status</span><span class="queue-date">Reported</span></div><div class="ticket-list" id="ticketList"></div></section>
   <section id="tickets" aria-label="Ticket details"></section>
 </main>
+</div>
+</div>
 </div>
 <script src="demo.js"></script>
 <script>
@@ -131,9 +165,10 @@ function load(start) {
       const select = add(list, 'button', '');
       select.type = 'button';
       add(select, 'strong', row[0]);
+      add(select, 'span', row[9] ? row[9].slice(0, 95) : row[6]).className = 'ticket-meta';
       const listBadge = add(select, 'span', '');
       showBadge(listBadge, row[13]);
-      add(select, 'span', row[9] ? row[9].slice(0, 95) : row[6]).className = 'ticket-meta';
+      add(select, 'span', row[1]).className = 'ticket-meta queue-date';
       const article = add(panel, 'article', '');
       const activate = () => {
         selectedId = row[0];
@@ -144,6 +179,7 @@ function load(start) {
       };
       select.onclick = activate;
       selections.push({id: row[0], select, article, activate});
+      add(article, 'h2', 'Ticket Details').className = 'ticket-panel-heading';
       const title = add(article, 'div', '');
       title.className = 'ticket-head';
       add(title, 'h2', row[0]);

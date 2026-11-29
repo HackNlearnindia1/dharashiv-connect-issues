@@ -2,7 +2,13 @@ const previewKey = "dharashiv-ticket-preview-v1";
 const sample = ["DC-102","29 Nov 2026","Sample User","","Citizen / Customer","Medium","App Crash / Slow / UI Bug","Login","Android","The app closes when the login screen opens.","","","","Open",""];
 function previewRows() {
   const saved = localStorage.getItem(previewKey);
-  return saved ? JSON.parse(saved) : [[...sample]];
+  if (saved) return JSON.parse(saved);
+  return [
+    ["DC-82C4E431FDFB4DA1A892442DAB24B438","29 Nov 2026","Sample User","","Citizen / Customer","Medium","Login / OTP / Registration Issue","Login","Android","Unable to log in to the app.","","","","Resolved","Sign-in was restored after updating the app."],
+    [...sample],
+    ["DC-101","28 Nov 2026","Sample User","","Citizen / Customer","Medium","App Crash / Slow / UI Bug","Home","Android","The app is slow when opening the home screen.","","","","In Progress",""],
+    ["DC-100","27 Nov 2026","Sample User","","Citizen / Customer","Low","Other / Remarks","Notifications","Android","Notifications do not appear on the device.","","","","Open",""]
+  ];
 }
 function previewSave(rows) { localStorage.setItem(previewKey, JSON.stringify(rows)); }
 async function previewRequest(_, options) {

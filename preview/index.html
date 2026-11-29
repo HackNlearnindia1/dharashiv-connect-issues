@@ -97,6 +97,9 @@
       .grid-2 { gap: 0; }
       .field { margin-bottom: 10px; }
     }
+    .support-introduction { text-align:center; padding:12px; margin-bottom:8px; }
+    .support-introduction h2 { font-size:1.45rem; color:#10234a; }
+    .support-introduction p { margin-top:2px; color:var(--muted); font-size:.9rem; }
     .support-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
     .support-nav button { padding:9px 8px; border:1px solid var(--primary); border-radius:8px; background:#fff; color:var(--primary-dark); font-weight:700; cursor:pointer; min-height:42px; }
     .support-nav button[aria-pressed="true"] { background:var(--primary); color:#fff; }
@@ -171,7 +174,6 @@
     <header>
       <div>
         <h1 id="t_title">Dharashiv Connect Apps</h1>
-        <p id="t_subtitle">तक्रार नोंदवा किंवा सुधारणा सुचवा.</p>
       </div>
       <div class="lang-bar">
         <span id="t_lang_label" style="font-size:0.84rem; font-weight:600;">भाषा:</span>
@@ -184,6 +186,10 @@
     </header>
 
     <p class="hint" style="margin:0 0 10px">प्रीव्यू · फक्त नमुना माहिती आणि प्रतिमा वापरा</p>
+    <section class="card support-introduction">
+      <h2 id="supportHeading">सपोर्ट</h2>
+      <p id="t_subtitle">तक्रार नोंदवा किंवा सुधारणा सुचवा.</p>
+    </section>
     <nav class="support-nav" aria-label="Support options">
       <button id="showReport" type="button" aria-controls="reportPanel" aria-pressed="true">तक्रार नोंदवा</button>
       <button id="showTracking" type="button" aria-controls="ticketTracker" aria-pressed="false">तक्रारीची स्थिती पहा</button>
@@ -463,6 +469,7 @@
     let pendingSubmission = null;
     function renderTracking() {
       const t = tracking[currentLang];
+      document.getElementById("supportHeading").textContent = currentLang === "en" ? "Support" : "सपोर्ट";
       reportButton.textContent = {mr:"तक्रार नोंदवा",hi:"शिकायत दर्ज करें",en:"Report an issue"}[currentLang];
       trackingButton.textContent = t[0];
       const stages = document.getElementById("ticketStages");
@@ -766,6 +773,11 @@
     }
 
     applyLanguage("mr");
+    if (new URLSearchParams(location.search).get("view") === "track") {
+      showPanel(true);
+      trackId.value = "DC-82C4E431FDFB4DA1A892442DAB24B438";
+      trackForm.requestSubmit();
+    }
   </script>
 </body>
 </html>
