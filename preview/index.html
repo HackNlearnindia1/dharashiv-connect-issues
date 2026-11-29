@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support | Dharashiv Connect Apps</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 840px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.3rem; margin-bottom: 4px; }
+    header p { font-size: 0.88rem; opacity: 0.92; }
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.14);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .lang-bar select {
+      width: auto;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .field { margin-bottom: 14px; }
+    label.field-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    .whatsapp-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #bbdfc8;
+      border-radius: 8px;
+      background: #effaf3;
+      color: #155c36;
+      font-size: .85rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .whatsapp-link:hover { background: #dbf3e4; }
+    .whatsapp-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .whatsapp-link span { font-size: 1rem; line-height: 1; }
+    .support-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      header, .card { padding: 14px; }
+      header { margin-bottom: 10px; gap: 8px; }
+      .grid-2 { gap: 0; }
+      .field { margin-bottom: 10px; }
+    }
+    .ticket-tracker { margin-bottom: 12px; }
+    .ticket-tracker summary { cursor: pointer; font-weight: 700; color: var(--primary-dark); }
+    .tracker-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
+    .tracker-fields label { flex: 1 1 190px; }
+    .tracker-fields .btn { width: auto; }
+    #trackResult { margin-top: 8px; }
+    #trackReceipt { margin-top: 8px; width: auto; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .opt-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .ticket-box {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+    .attach-preview img { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid var(--border); display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="t_title">Dharashiv Connect Apps</h1>
+        <p id="t_subtitle">तक्रार नोंदवा किंवा सुधारणा सुचवा.</p>
+      </div>
+      <div class="lang-bar">
+        <span id="t_lang_label" style="font-size:0.84rem; font-weight:600;">भाषा:</span>
+        <select id="langSelect" onchange="applyLanguage(this.value)">
+          <option value="mr" selected>मराठी (Marathi)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </header>
+
+    <p class="hint" style="margin:0 0 10px">प्रीव्यू · नमुना तक्रार क्रमांक DC-102</p>
+    <details class="card ticket-tracker" id="ticketTracker">
+      <summary id="trackHeading">तक्रारीची स्थिती पहा</summary>
+      <form id="trackForm" class="tracker-fields">
+        <label for="trackId"><span id="trackLabel">तक्रार क्रमांक</span>
+          <input type="text" id="trackId" placeholder="DC-102" maxlength="35" autocomplete="off" spellcheck="false" required />
+        </label>
+        <button type="submit" class="btn" id="trackSubmit">स्थिती पहा</button>
+      </form>
+      <p id="trackResult" role="status"></p>
+    </details>
+    <section class="card">
+      <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">तक्रार किंवा सूचना</h2>
+      <form id="issueForm">
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" id="t_l_name" for="userName">1. पूर्ण नाव *</label>
+            <input type="text" id="userName" required />
+          </div>
+          <div class="field">
+            <label class="field-label" id="t_l_phone" for="userPhone">2. मोबाईल / WhatsApp नंबर *</label>
+            <input type="tel" id="userPhone" required pattern="[0-9+\-\s]{10,15}" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" id="t_l_role" for="userRole">3. युजर प्रकार *</label>
+            <select id="userRole" required></select>
+          </div>
+          <div class="field">
+            <label class="field-label" id="t_l_sev" for="severity">4. समस्येची तीव्रता *</label>
+            <select id="severity" required></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="t_l_cat">5. समस्या किंवा बदलाचा प्रकार (एक किंवा अधिक निवडा) *</label>
+          <div class="options-grid" id="categoryGroup"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="t_l_screen" for="screenName">6. Apps मधील स्क्रीन किंवा विभाग</label>
+          <input type="text" id="screenName" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="t_l_desc" for="description">7. समस्या किंवा बदलाचा सविस्तर तपशील *</label>
+          <textarea id="description" required></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" id="t_l_doc" for="docUpload">8. डॉक्युमेंट / स्क्रीनशॉट / फाइल अपलोड करा</label>
+            <input type="file" id="docUpload" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx" />
+            <div class="hint" id="t_h_doc">स्क्रीनशॉट, PDF किंवा दस्तऐवज जोडा. शक्यतो 500 KB पर्यंतची फाइल वापरा.</div>
+            <div id="filePreview" class="attach-preview"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" id="t_l_dev" for="deviceInfo">9. डिव्हाइस मॉडेल आणि Android व्हर्जन</label>
+            <input type="text" id="deviceInfo" />
+            <div class="field" style="margin-top: 10px; margin-bottom: 0;">
+              <label class="field-label" id="t_l_rem" for="remarks">10. अतिरिक्त रिमार्क्स</label>
+              <input type="text" id="remarks" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="t_btn_submit">तक्रार पाठवा</button>
+      </form>
+      <div class="support-footer">
+        <span id="t_contact_hint">आणखी मदत हवी आहे?</span>
+        <a class="whatsapp-link" href="https://wa.me/919823532733">WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div id="ticketBox" class="ticket-box"></div>
+    </section>
+  </div>
+
+  <script src="demo.js"></script>
+  <script>
+    const SCRIPT_URL = "/preview/";
+
+    const I18N = {
+      mr: {
+        title: "Dharashiv Connect Apps",
+        subtitle: "तक्रार नोंदवा किंवा सुधारणा सुचवा.",
+        langLabel: "भाषा:",
+        heading: "तक्रार किंवा सूचना",
+        lName: "1. पूर्ण नाव *",
+        pName: "तुमचे पूर्ण नाव लिहा",
+        lPhone: "2. मोबाईल / WhatsApp नंबर *",
+        pPhone: "उदा. 98XXXXXXXX",
+        lRole: "3. युजर प्रकार *",
+        roles: [
+          { val: "", label: "-- निवडा --" },
+          { val: "Citizen / Customer", label: "नागरिक / ग्राहक (Citizen)" },
+          { val: "Business / Merchant", label: "व्यवसाय / दुकानदार / सेवा प्रदाता (Merchant)" },
+          { val: "Other", label: "इतर (Other)" }
+        ],
+        lSev: "4. समस्येची तीव्रता *",
+        sevs: [
+          { val: "High", label: "🔴 High – अॅप / काम पूर्ण थांबले आहे" },
+          { val: "Medium", label: "🟡 Medium – अडचण येत आहे" },
+          { val: "Low", label: "🟢 Low – सूचना / लहान बदल" }
+        ],
+        lCat: "5. समस्या किंवा बदलाचा प्रकार (एक किंवा अधिक निवडा) *",
+        cats: [
+          { val: "Login / OTP / Registration Issue", label: "लॉगिन / OTP / नोंदणी समस्या" },
+          { val: "Dashboard / Profile Issue", label: "डॅशबोर्ड / प्रोफाइल समस्या" },
+          { val: "Business Listing / Search Issue", label: "लिस्टिंग / कॅटेगरी / सर्च समस्या" },
+          { val: "Booking / Order / Payment Issue", label: "बुकिंग / ऑर्डर / पेमेंट समस्या" },
+          { val: "App Crash / Slow / UI Bug", label: "अॅप क्रॅश / स्लो / स्क्रीन लोडिंग" },
+          { val: "New Feature / Development", label: "नवीन फीचर / डेव्हलपमेंट" },
+          { val: "Existing Feature Changes", label: "सध्याच्या फीचरमध्ये बदल" },
+          { val: "Other / Remarks", label: "इतर / रिमार्क्स" }
+        ],
+        lScreen: "6. Apps मधील स्क्रीन किंवा विभाग",
+        pScreen: "उदा. Login Screen, Merchant Dashboard, Category Page",
+        lDesc: "7. समस्या किंवा बदलाचा सविस्तर तपशील *",
+        pDesc: "नेमकी कोणती समस्या येत आहे किंवा कोणता बदल हवा आहे, ते सविस्तर लिहा...",
+        lDoc: "8. डॉक्युमेंट / स्क्रीनशॉट / फाइल अपलोड करा",
+        hDoc: "स्क्रीनशॉट, PDF किंवा दस्तऐवज जोडा. शक्यतो 500 KB पर्यंतची फाइल वापरा.",
+        lDev: "9. डिव्हाइस मॉडेल आणि Android व्हर्जन",
+        pDev: "उदा. Redmi Note 10 Pro, Android 13",
+        lRem: "10. अतिरिक्त रिमार्क्स",
+        pRem: "कोणतीही अतिरिक्त माहिती असल्यास लिहा",
+        submit: "तक्रार पाठवा",
+        submitting: "पाठवत आहे…",
+        alertCat: "कृपया किमान एक प्रकार (Category) निवडा.",
+        successTitle: "आपली तक्रार प्राप्त झाली आहे.",
+        ticketLine: "तक्रार क्रमांक <strong>#{id}</strong> · <strong>स्थिती: नोंद झाली</strong>",
+        successNote: "पुढील संपर्कासाठी तक्रार क्रमांक जतन करा.",
+        attImg: "जोडलेला फोटो: {name} ({size} KB)",
+        attDoc: "जोडलेली फाइल: {name} ({size} KB)"
+      },
+      hi: {
+        title: "Dharashiv Connect Apps",
+        subtitle: "शिकायत दर्ज करें या सुधार सुझाएँ।",
+        langLabel: "भाषा:",
+        heading: "समस्या / बदलाव दर्ज करें",
+        lName: "1. पूरा नाम *",
+        pName: "अपना पूरा नाम लिखें",
+        lPhone: "2. मोबाइल / WhatsApp नंबर *",
+        pPhone: "उदा. 98XXXXXXXX",
+        lRole: "3. यूजर रोल *",
+        roles: [
+          { val: "", label: "-- चुनें --" },
+          { val: "Citizen / Customer", label: "नागरिक / ग्राहक (Citizen)" },
+          { val: "Business / Merchant", label: "बिज़नेस / दुकानदार / सर्विस प्रोवाइडर (Merchant)" },
+          { val: "Other", label: "अन्य (Other)" }
+        ],
+        lSev: "4. समस्या की गंभीरता *",
+        sevs: [
+          { val: "High", label: "🔴 High – ऐप / काम रुका है" },
+          { val: "Medium", label: "🟡 Medium – दिक्कत आ रही है" },
+          { val: "Low", label: "🟢 Low – सुझाव / छोटा बदलाव" }
+        ],
+        lCat: "5. समस्या या बदलाव की श्रेणी (एक से अधिक चुन सकते हैं) *",
+        cats: [
+          { val: "Login / OTP / Registration Issue", label: "लॉगिन / OTP / रजिस्ट्रेशन" },
+          { val: "Dashboard / Profile Issue", label: "डैशबोर्ड / प्रोफाइल" },
+          { val: "Business Listing / Search Issue", label: "लिस्टिंग / कैटेगरी / सर्च" },
+          { val: "Booking / Order / Payment Issue", label: "बुकिंग / ऑर्डर / पेमेंट" },
+          { val: "App Crash / Slow / UI Bug", label: "क्रैश / स्लो / स्क्रीन लोड" },
+          { val: "New Feature / Development", label: "नया फीचर / डेवलपमेंट" },
+          { val: "Existing Feature Changes", label: "मौजूदा फीचर में बदलाव" },
+          { val: "Other / Remarks", label: "अन्य / रिमार्क्स" }
+        ],
+        lScreen: "6. ऐप का स्क्रीन / पेज / सेक्शन",
+        pScreen: "उदा. Login Screen, Merchant Dashboard, Category Page",
+        lDesc: "7. समस्या या बदलाव का विस्तृत विवरण *",
+        pDesc: "क्या समस्या आ रही है या आपको क्या बदलाव चाहिए, विस्तार से लिखें...",
+        lDoc: "8. डॉक्यूमेंट / स्क्रीनशॉट / फाइल अपलोड करें",
+        hDoc: "स्क्रीनशॉट, PDF या दस्तावेज़ जोड़ें। 500 KB तक की फ़ाइल बेहतर रहेगी।",
+        lDev: "9. डिवाइस मॉडल और Android वर्जन",
+        pDev: "उदा. Redmi Note 10 Pro, Android 13",
+        lRem: "10. अतिरिक्त रिमार्क्स",
+        pRem: "कोई अतिरिक्त टिप्पणी हो तो लिखें",
+        submit: "समस्या दर्ज करें (Submit)",
+        submitting: "सेव हो रहा है...",
+        alertCat: "कृपया कम से कम एक श्रेणी चुनें।",
+        successTitle: "आपकी शिकायत प्राप्त हो गई है।",
+        ticketLine: "टिकट नंबर <strong>#{id}</strong> · <strong>स्थिति: दर्ज</strong>",
+        successNote: "आगे के संपर्क के लिए टिकट नंबर सुरक्षित रखें।",
+        attImg: "अटैच फोटो: {name} ({size} KB)",
+        attDoc: "अटैच फाइल: {name} ({size} KB)"
+      },
+      en: {
+        title: "Dharashiv Connect Apps",
+        subtitle: "Report an issue or suggest an improvement.",
+        langLabel: "Language:",
+        heading: "Report an Issue or Change Request",
+        lName: "1. Full Name *",
+        pName: "Enter your full name",
+        lPhone: "2. Mobile / WhatsApp Number *",
+        pPhone: "e.g. 98XXXXXXXX",
+        lRole: "3. User Role *",
+        roles: [
+          { val: "", label: "-- Select --" },
+          { val: "Citizen / Customer", label: "Citizen / Customer" },
+          { val: "Business / Merchant", label: "Business / Merchant / Service Provider" },
+          { val: "Other", label: "Other" }
+        ],
+        lSev: "4. Priority / Severity *",
+        sevs: [
+          { val: "High", label: "🔴 High – App / workflow blocked" },
+          { val: "Medium", label: "🟡 Medium – Experiencing trouble" },
+          { val: "Low", label: "🟢 Low – Suggestion / minor change" }
+        ],
+        lCat: "5. Category (Select one or more) *",
+        cats: [
+          { val: "Login / OTP / Registration Issue", label: "Login / OTP / Registration" },
+          { val: "Dashboard / Profile Issue", label: "Dashboard / Profile" },
+          { val: "Business Listing / Search Issue", label: "Listing / Category / Search" },
+          { val: "Booking / Order / Payment Issue", label: "Booking / Order / Payment" },
+          { val: "App Crash / Slow / UI Bug", label: "App Crash / Slow / UI Loading" },
+          { val: "New Feature / Development", label: "New Feature / Development" },
+          { val: "Existing Feature Changes", label: "Changes in Existing Feature" },
+          { val: "Other / Remarks", label: "Other / Remarks" }
+        ],
+        lScreen: "6. App Screen / Page / Section",
+        pScreen: "e.g. Login Screen, Merchant Dashboard, Category Page",
+        lDesc: "7. Detailed Description of Issue or Change *",
+        pDesc: "Describe the issue or requested change in detail...",
+        lDoc: "8. Upload Document / Screenshot / File",
+        hDoc: "Attach a screenshot, PDF, or document. Files up to 500 KB are recommended.",
+        lDev: "9. Device Model & Android Version",
+        pDev: "e.g. Redmi Note 10 Pro, Android 13",
+        lRem: "10. Additional Remarks",
+        pRem: "Any extra notes or remarks",
+        submit: "Submit Issue",
+        submitting: "Saving...",
+        alertCat: "Please select at least one category.",
+        successTitle: "We’ve received your report.",
+        ticketLine: "Ticket ID: <strong>#{id}</strong> | Status: <strong>Open</strong>",
+        successNote: "Keep your ticket ID for follow-up.",
+        attImg: "Attached Image: {name} ({size} KB)",
+        attDoc: "Attached File: {name} ({size} KB)"
+      }
+    };
+
+    let currentLang = "mr";
+    let currentAttachment = null;
+
+    const tracking = {
+      mr: ["तक्रारीची स्थिती पहा", "तक्रार क्रमांक", "स्थिती पहा", "प्राप्त झाली", "कार्यवाही सुरू आहे", "निकाली काढली", "तक्रार सापडली नाही.", "योग्य तक्रार क्रमांक टाका.", "स्थिती पाहता आली नाही. पुन्हा प्रयत्न करा."],
+      hi: ["शिकायत की स्थिति देखें", "टिकट नंबर", "स्थिति देखें", "प्राप्त हुई", "काम जारी है", "हल हुई", "शिकायत नहीं मिली।", "सही टिकट नंबर डालें।", "स्थिति नहीं मिल सकी। फिर कोशिश करें।"],
+      en: ["Track your request", "Ticket ID", "Check status", "Received", "In progress", "Resolved", "Ticket not found.", "Enter a valid ticket ID.", "Unable to check status. Please try again."]
+    };
+    const tracker = document.getElementById("ticketTracker");
+    const trackForm = document.getElementById("trackForm");
+    const trackId = document.getElementById("trackId");
+    const trackSubmit = document.getElementById("trackSubmit");
+    const trackResult = document.getElementById("trackResult");
+    const ticketPattern = /^DC-(?:[0-9]{1,12}|[A-F0-9]{32})$/;
+    let trackingResult = null;
+    let pendingSubmission = null;
+    function renderTracking() {
+      const t = tracking[currentLang];
+      document.getElementById("trackHeading").textContent = t[0];
+      document.getElementById("trackLabel").textContent = t[1];
+      trackSubmit.textContent = t[2];
+      const receipt = document.getElementById("trackReceipt");
+      if (receipt) receipt.textContent = t[2];
+      trackResult.textContent = trackingResult ? t[trackingResult] : "";
+    }
+
+    trackForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (trackSubmit.disabled) return;
+      const id = trackId.value.trim().toUpperCase();
+      if (!ticketPattern.test(id)) {
+        trackingResult = 7;
+        renderTracking();
+        return;
+      }
+      trackSubmit.disabled = true;
+      trackId.readOnly = true;
+      trackingResult = null;
+      renderTracking();
+      try {
+        const response = await previewRequest(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({ action: "track", id })
+        });
+        if (!response.ok) throw new Error("Tracking failed");
+        const data = await response.json();
+        const states = new Map([["Open", 3], ["In Progress", 4], ["Resolved", 5]]);
+        trackingResult = data.status === "not_found" ? 6 :
+          data.status === "ok" ? (states.get(data.ticketStatus) ?? 8) : 8;
+      } catch {
+        trackingResult = 8;
+      } finally {
+        trackSubmit.disabled = false;
+        trackId.readOnly = false;
+        renderTracking();
+      }
+    });
+    trackId.addEventListener("input", () => {
+      trackingResult = null;
+      renderTracking();
+    });
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "mr";
+      document.documentElement.lang = currentLang;
+      const t = I18N[currentLang];
+      renderTracking();
+
+      document.getElementById("t_contact_hint").textContent = {
+        mr: "आणखी मदत हवी आहे?", hi: "और मदद चाहिए?", en: "Need more help?"
+      }[currentLang];
+      document.getElementById("t_title").textContent = t.title;
+      document.getElementById("t_subtitle").textContent = t.subtitle;
+      document.getElementById("t_lang_label").textContent = t.langLabel;
+      document.getElementById("t_form_heading").textContent = t.heading;
+
+      document.getElementById("t_l_name").textContent = t.lName;
+      document.getElementById("userName").placeholder = t.pName;
+
+      document.getElementById("t_l_phone").textContent = t.lPhone;
+      document.getElementById("userPhone").placeholder = t.pPhone;
+
+      const roleSel = document.getElementById("userRole");
+      const prevRole = roleSel.value;
+      roleSel.innerHTML = t.roles.map(r => `<option value="${escapeAttr(r.val)}">${escapeHtml(r.label)}</option>`).join("");
+      roleSel.value = prevRole;
+      document.getElementById("t_l_role").textContent = t.lRole;
+
+      const sevSel = document.getElementById("severity");
+      const prevSev = sevSel.value || "Medium";
+      sevSel.innerHTML = t.sevs.map(s => `<option value="${escapeAttr(s.val)}">${escapeHtml(s.label)}</option>`).join("");
+      sevSel.value = prevSev;
+      document.getElementById("t_l_sev").textContent = t.lSev;
+
+      const checkedVals = Array.from(document.querySelectorAll("#categoryGroup input:checked")).map(el => el.value);
+      document.getElementById("t_l_cat").textContent = t.lCat;
+      document.getElementById("categoryGroup").innerHTML = t.cats.map(c => `
+        <label class="opt-item">
+          <input type="checkbox" value="${escapeAttr(c.val)}" ${checkedVals.includes(c.val) ? "checked" : ""} />
+          <span>${escapeHtml(c.label)}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("t_l_screen").textContent = t.lScreen;
+      document.getElementById("screenName").placeholder = t.pScreen;
+
+      document.getElementById("t_l_desc").textContent = t.lDesc;
+      document.getElementById("description").placeholder = t.pDesc;
+
+      document.getElementById("t_l_doc").textContent = t.lDoc;
+      document.getElementById("t_h_doc").textContent = t.hDoc;
+
+      document.getElementById("t_l_dev").textContent = t.lDev;
+      document.getElementById("deviceInfo").placeholder = t.pDev;
+
+      document.getElementById("t_l_rem").textContent = t.lRem;
+      document.getElementById("remarks").placeholder = t.pRem;
+
+      document.getElementById("t_btn_submit").textContent = t.submit;
+      renderAttachmentPreview();
+    }
+
+    function renderAttachmentPreview() {
+      const preview = document.getElementById("filePreview");
+      preview.innerHTML = "";
+      if (!currentAttachment) return;
+      const t = I18N[currentLang];
+      if (currentAttachment.type && currentAttachment.type.startsWith("image/")) {
+        const msg = t.attImg.replace("{name}", escapeHtml(currentAttachment.name)).replace("{size}", currentAttachment.sizeKB);
+        preview.innerHTML = `<span class="hint">${msg}</span><img src="${currentAttachment.dataUrl}" alt="Preview" />`;
+      } else {
+        const msg = t.attDoc.replace("{name}", escapeHtml(currentAttachment.name)).replace("{size}", currentAttachment.sizeKB);
+        preview.innerHTML = `<span class="hint">${msg}</span>`;
+      }
+    }
+
+    document.getElementById("docUpload").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      currentAttachment = null;
+      if (!file) {
+        renderAttachmentPreview();
+        return;
+      }
+      if (!file.size || file.size > 500 * 1024) {
+        e.target.value = "";
+        renderAttachmentPreview();
+        alert({ mr: "500 KB पर्यंतची फाइल निवडा.", hi: "500 KB तक की फ़ाइल चुनें।", en: "Choose a file up to 500 KB." }[currentLang]);
+        return;
+      }
+      renderAttachmentPreview();
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        if (e.target.files[0] !== file) return;
+        currentAttachment = {
+          name: file.name,
+          type: file.type,
+          sizeKB: Math.round(file.size / 1024),
+          dataUrl: ev.target.result
+        };
+        renderAttachmentPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("issueForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const t = I18N[currentLang];
+      const selectedCats = Array.from(document.querySelectorAll("#categoryGroup input:checked")).map(el => el.value);
+      if (selectedCats.length === 0) {
+        alert(t.alertCat);
+        return;
+      }
+
+      const btn = document.getElementById("t_btn_submit");
+      if (btn.disabled) return;
+      if (document.getElementById("docUpload").files.length && !currentAttachment) {
+        alert({ mr: "फाइल तयार होईपर्यंत थांबा किंवा ती काढा.", hi: "फ़ाइल तैयार होने तक रुकें या उसे हटाएँ।", en: "Wait for the attachment to load or remove it." }[currentLang]);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = t.submitting;
+
+      const payload = {
+        action: "create",
+        language: currentLang,
+        name: document.getElementById("userName").value.trim(),
+        phone: document.getElementById("userPhone").value.trim(),
+        role: document.getElementById("userRole").value,
+        severity: document.getElementById("severity").value,
+        categories: selectedCats,
+        screen: document.getElementById("screenName").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        device: document.getElementById("deviceInfo").value.trim(),
+        remarks: document.getElementById("remarks").value.trim(),
+        attachment: currentAttachment
+      };
+
+      try {
+        const fingerprint = JSON.stringify(payload);
+        if (pendingSubmission?.fingerprint !== fingerprint) {
+          pendingSubmission = { fingerprint, requestId: crypto.randomUUID() };
+        }
+        const res = await previewRequest(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({ ...payload, requestId: pendingSubmission.requestId })
+        });
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("HTTP " + res.status + " | Non-JSON response: " + rawText.slice(0, 200));
+        }
+
+        if (!res.ok || data.status !== "ok") {
+          throw new Error("HTTP " + res.status + " | " + (data.message || rawText.slice(0, 200)));
+        }
+
+        const ticketId = data.id;
+        if (typeof ticketId !== "string" || !ticketPattern.test(ticketId)) throw new Error("Missing ticket ID");
+        pendingSubmission = null;
+
+        const box = document.getElementById("ticketBox");
+        box.style.display = "block";
+        box.innerHTML = `
+          <strong>${escapeHtml(t.successTitle)}</strong><br/>
+          ${t.ticketLine.replace("{id}", escapeHtml(ticketId))}<br/>
+          ${escapeHtml(t.successNote)}
+        `;
+
+        const receipt = document.createElement("button");
+        receipt.id = "trackReceipt";
+        receipt.type = "button";
+        receipt.className = "btn";
+        receipt.onclick = () => {
+          if (trackSubmit.disabled) return;
+          tracker.open = true;
+          trackId.value = ticketId;
+          trackId.focus();
+          trackForm.requestSubmit();
+        };
+        box.append(document.createElement("br"), receipt);
+        e.target.reset();
+        currentAttachment = null;
+        renderAttachmentPreview();
+        applyLanguage(currentLang);
+      } catch (err) {
+        alert({
+          mr: "तक्रार पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+          hi: "शिकायत भेजी नहीं जा सकी। कृपया फिर कोशिश करें।",
+          en: "We couldn’t submit your report. Please try again."
+        }[currentLang]);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t.submit;
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    applyLanguage("mr");
+  </script>
+</body>
+</html>
