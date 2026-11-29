@@ -72,7 +72,14 @@ function trackTicket_(value) {
   if (!match) return response_({status: 'not_found'});
   const state = sheet.getRange(match.getRow(), 14).getDisplayValue();
   if (!STATUSES.includes(state)) return response_({status: 'error'});
-  return response_({status: 'ok', ticketStatus: state});
+  const result = {status: 'ok', ticketStatus: state};
+  if (/^DC-[A-F0-9]{32}$/.test(id)) {
+    const row = sheet.getRange(match.getRow(), 1, 1, HEADERS.length).getDisplayValues()[0];
+    result.ticket = {id: row[0], date: row[1], role: row[4], severity: row[5],
+      categories: row[6], screen: row[7], device: row[8], description: row[9],
+      remarks: row[10], attachmentName: row[11], resolution: row[14]};
+  }
+  return response_(result);
 }
 
 function response_(data) {
@@ -158,7 +165,13 @@ function listTickets(offset, query, filter) {
     values[12] = /^https:\/\/drive\.google\.com\//.test(attachment) ? attachment : '';
     return values;
   });
-  return {rows, total, offset: start, sheetUrl: sheet.getParent().getUrl()};
+  const counts = {Open: 0, 'In Progress': 0, Resolved: 0};
+  const allStates = status ? states : (count ? sheet.getRange(2, 14, count, 1).getDisplayValues() : []);
+  ids.forEach(([id], i) => {
+    const state = allStates[i][0];
+    if (id && STATUSES.includes(state)) counts[state]++;
+  });
+  return {rows, total, offset: start, counts, sheetUrl: sheet.getParent().getUrl()};
 }
 
 function getTicketScreenshot(id) {
@@ -167,8 +180,15 @@ function getTicketScreenshot(id) {
   const sheet = sheet_();
   const match = find_(sheet, id);
   if (!match) return '';
-  const value = sheet.getRange(match.getRow(), 13).getDisplayValue();
-  return value.length <= 50000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) ? value : '';
+  const [name, value] = sheet.getRange(match.getRow(), 12, 1, 2).getDisplayValues()[0];
+  if (value.length <= 50000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return value;
+  const file = /^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/.exec(value);
+  const extension = /\.(png|jpe?g|webp)$/i.exec(name)?.[1].toLowerCase();
+  if (!file || !extension) return '';
+  const driveFile = DriveApp.getFileById(file[1]);
+  if (driveFile.getSize() > LIMIT) return '';
+  const type = extension === 'jpg' ? 'jpeg' : extension;
+  return 'data:image/' + type + ';base64,' + Utilities.base64Encode(driveFile.getBlob().getBytes());
 }
 
 function updateTicket(id, status, resolution) {

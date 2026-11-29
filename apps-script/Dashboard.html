@@ -4,25 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base target="_top">
+
 <title>Dharashiv Connect Tickets</title>
 <style>
-body{font:16px system-ui,sans-serif;margin:24px;color:#152631;background:#f6f8fa}
-header,nav,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-header{justify-content:space-between}
-article{margin:12px 0;padding:16px;background:white;border:1px solid #cdd8df;border-radius:8px}
-textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0}
-button,select{font:inherit;padding:6px 10px}p{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#06589d}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#18243a;font:16px/1.5 system-ui,sans-serif}
+.workspace{width:min(1080px,calc(100% - 24px));margin:20px auto 32px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#fff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.25rem,4vw,1.65rem)}
+.hero p{margin-top:4px;color:#e0eaff;font-size:.87rem}
+.hero a{color:#fff;text-decoration:none;border:1px solid #a6bdeb;border-radius:8px;padding:8px 12px;font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{padding:12px 14px;background:#fff;border:1px solid #dfe6f2;border-top:3px solid var(--accent);border-radius:10px}
+.stat span{display:block;font-size:.82rem;color:#475569}
+.stat strong{font-size:1.45rem}
+.open{--accent:#2563eb;--tint:#eaf1ff;--ink:#1e40af}
+.progress{--accent:#b45309;--tint:#fff4df;--ink:#92400e}
+.resolved{--accent:#15803d;--tint:#e8f7ed;--ink:#166534}
+.queue,article{background:#fff;border:1px solid #dfe6f2;border-radius:12px;padding:15px;margin-bottom:10px}
+.queue h2{font-size:1.05rem;margin-bottom:10px}
+nav,.actions,.ticket-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+nav{margin-top:10px;align-items:center}
+label{font-size:.85rem;font-weight:600}
+.actions label:first-child{flex:1 1 180px}
+input,select,textarea,button{font:inherit;border:1px solid #cad6e6;border-radius:8px;padding:7px 10px;min-height:40px;background:#fff;color:inherit}
+input,select,textarea{display:block;margin-top:3px}
+.actions input,textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+.queue form button,.save-ticket{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#message,.ticket-meta{color:#475569;font-size:.87rem}
+#message{margin-top:8px}
+.ticket-head{justify-content:space-between;align-items:center;margin-bottom:5px}
+.ticket-head h2{font-size:1.05rem}
+.status-badge{padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:.8rem;font-weight:700}
+article details{margin:10px 0;padding:8px 10px;background:#f5f8ff;border:1px solid #e2e9f6;border-radius:8px;overflow-wrap:anywhere}
+article summary{cursor:pointer;font-size:.9rem;font-weight:600}
+article details p{margin-top:6px;white-space:pre-wrap}
+article>label{display:block;margin-bottom:8px}
+article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
+@media(max-width:430px){.hero{padding:16px}.stat{padding:8px}.queue,article{padding:12px}}
 </style>
 </head>
 <body>
-<header><h1>Dharashiv Connect Tickets</h1><a id="sheet" hidden>Open Google Sheet</a></header>
-<form id="filters" class="actions"><label>Ticket ID <input id="query" maxlength="40"></label><label>Status <select id="filter"><option value="">All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></label><button>Search</button></form>
-<nav><button id="previous" disabled>Previous</button><button id="next" disabled>Next</button><button id="refresh">Refresh</button></nav>
-<p id="message" role="status"></p>
+<div class="workspace">
+<header class="hero">
+  <div><h1>Dharashiv Connect Tickets</h1><p>Admin dashboard</p></div>
+  <a id="sheet" hidden>Open Google Sheet</a>
+</header>
+<section class="stats" aria-label="Ticket overview">
+  <div class="stat open"><span>Open</span><strong id="openCount">0</strong></div>
+  <div class="stat progress"><span>In Progress</span><strong id="progressCount">0</strong></div>
+  <div class="stat resolved"><span>Resolved</span><strong id="resolvedCount">0</strong></div>
+</section>
+<section class="queue">
+  <h2>Ticket queue</h2>
+  <form id="filters" class="actions">
+    <label>Ticket ID <input id="query" maxlength="40" placeholder="DC-102"></label>
+    <label>Status <select id="filter"><option value="">All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></label>
+    <button>Search</button>
+  </form>
+  <nav aria-label="Ticket pages"><button id="previous" disabled>Previous</button><button id="next" disabled>Next</button><button id="refresh">Refresh</button></nav>
+  <p id="message" role="status"></p>
+</section>
 <main id="tickets"></main>
+</div>
 <script>
 const byId = id => document.getElementById(id);
 let offset = 0;
+const statusClasses = { Open: "open", "In Progress": "progress", Resolved: "resolved" };
+let counts = {}; 
+function updateStats() {
+  for (const [status, id] of [["Open", "openCount"], ["In Progress", "progressCount"], ["Resolved", "resolvedCount"]]) {
+    byId(id).textContent = counts[status] || 0;
+  }
+}
+function showBadge(badge, status) {
+  badge.textContent = status;
+  badge.className = "status-badge " + (statusClasses[status] || "open");
+}
 function add(parent, tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -36,9 +98,11 @@ function load(start) {
   ['previous', 'next', 'refresh'].forEach(id => { byId(id).disabled = true; });
   google.script.run.withSuccessHandler(result => {
     offset = result.offset;
+    counts = result.counts;
+    updateStats();
     const sheet = byId('sheet');
     sheet.href = result.sheetUrl;
-    sheet.hidden = false;
+    sheet.hidden = !result.sheetUrl;
     byId('previous').disabled = offset === 0;
     byId('next').disabled = offset + result.rows.length >= result.total;
     byId('refresh').disabled = false;
@@ -48,19 +112,24 @@ function load(start) {
     byId('message').textContent = result.total ? (offset + 1) + '–' + (offset + result.rows.length) + ' of ' + result.total : 'No tickets yet.';
     result.rows.forEach(row => {
       const article = add(panel, 'article', '');
-      add(article, 'h2', row[0]);
-      add(article, 'p', [row[1], row[4], row[5], row[6]].filter(Boolean).join(' · '));
+      const title = add(article, 'div', '');
+      title.className = 'ticket-head';
+      add(title, 'h2', row[0]);
+      const badge = add(title, 'span', '');
+      showBadge(badge, row[13]);
+      add(article, 'p', [row[1], row[4], row[5], row[6]].filter(Boolean).join(' · ')).className = 'ticket-meta';
       const details = add(article, 'details', '');
       add(details, 'summary', 'Ticket details');
       add(details, 'p', [row[2], row[3], row[7], row[8]].filter(Boolean).join(' · '));
       add(details, 'p', row[9]);
       if (row[10]) add(details, 'p', row[10]);
-      if (row[11] && row[12]) {
+      if (row[11] && row[12]?.startsWith('https://drive.google.com/')) {
         const link = add(details, 'a', 'Open attachment: ' + row[11]);
         link.href = row[12];
         link.target = '_blank';
         link.rel = 'noopener';
-      } else if (row[11]) {
+      }
+      if (/\.(png|jpe?g|webp)$/i.test(row[11])) {
         const legacy = add(details, 'button', 'Preview saved screenshot');
         legacy.type = 'button';
         const feedback = add(details, 'p', '');
@@ -90,18 +159,27 @@ function load(start) {
       const notes = add(add(article, 'label', 'Resolution'), 'textarea', '');
       notes.value = row[14] || '';
       const save = add(article, 'button', 'Save');
+      save.className = 'save-ticket';
       const feedback = add(article, 'p', '');
       feedback.setAttribute('role', 'status');
       save.onclick = () => {
         save.disabled = true;
         feedback.textContent = 'Saving…';
+        const selectedStatus = status.value;
         google.script.run.withSuccessHandler(() => {
           feedback.textContent = 'Saved.';
+          const previousStatus = badge.textContent;
+          if (previousStatus !== selectedStatus) {
+            counts[previousStatus] = Math.max(0, (counts[previousStatus] || 0) - 1);
+            counts[selectedStatus] = (counts[selectedStatus] || 0) + 1;
+          }
+          showBadge(badge, selectedStatus);
+          updateStats();
           save.disabled = false;
         }).withFailureHandler(error => {
           feedback.textContent = error.message || 'Unable to save.';
           save.disabled = false;
-        }).updateTicket(row[0], status.value, notes.value);
+        }).updateTicket(row[0], selectedStatus, notes.value);
       };
     });
   }).withFailureHandler(error => {
