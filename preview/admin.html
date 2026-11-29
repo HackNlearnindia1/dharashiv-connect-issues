@@ -45,19 +45,28 @@ article details p{margin-top:6px;white-space:pre-wrap}
 article>label{display:block;margin-bottom:8px}
 article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
 @media(max-width:430px){.hero{padding:16px}.stat{padding:8px}.queue,article{padding:12px}}
+.stats button{text-align:left;min-width:0;cursor:pointer}
+.stats button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px;background:var(--tint)}
+.ticket-workspace{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;align-items:start}
+.ticket-list{display:grid;gap:6px}
+.ticket-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;width:100%;overflow-wrap:anywhere}
+.ticket-list button[aria-pressed=true]{background:#edf4ff;border-color:#5b8def}
+.ticket-list .ticket-meta{grid-column:1/-1;font-weight:400}
+.ticket-list .status-badge{align-self:start}
+@media(max-width:720px){.ticket-workspace{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="workspace">
 <header class="hero">
-  <div><h1>Dharashiv Connect Tickets</h1><p>Admin dashboard · Preview with sample tickets</p></div>
+  <div><h1>Dharashiv Connect Apps</h1><p>Admin dashboard · Preview with sample tickets</p></div>
   <a href="./">Open user form</a>
   <a id="sheet" hidden>Open Google Sheet</a>
 </header>
 <section class="stats" aria-label="Ticket overview">
-  <div class="stat open"><span>Open</span><strong id="openCount">0</strong></div>
-  <div class="stat progress"><span>In Progress</span><strong id="progressCount">0</strong></div>
-  <div class="stat resolved"><span>Resolved</span><strong id="resolvedCount">0</strong></div>
+  <button type="button" class="stat open" data-status="Open" aria-pressed="false"><span>Open</span><strong id="openCount">0</strong></button>
+  <button type="button" class="stat progress" data-status="In Progress" aria-pressed="false"><span>In Progress</span><strong id="progressCount">0</strong></button>
+  <button type="button" class="stat resolved" data-status="Resolved" aria-pressed="false"><span>Resolved</span><strong id="resolvedCount">0</strong></button>
 </section>
 <section class="queue">
   <h2>Ticket queue</h2>
@@ -69,12 +78,16 @@ article [role=status]{margin-top:6px;font-size:.85rem;color:#475569}
   <nav aria-label="Ticket pages"><button id="previous" disabled>Previous</button><button id="next" disabled>Next</button><button id="refresh">Refresh</button></nav>
   <p id="message" role="status"></p>
 </section>
-<main id="tickets"></main>
+<main class="ticket-workspace">
+  <section class="queue"><h2>Tickets</h2><div class="ticket-list" id="ticketList"></div></section>
+  <section id="tickets" aria-label="Ticket details"></section>
+</main>
 </div>
 <script src="demo.js"></script>
 <script>
 const byId = id => document.getElementById(id);
 let offset = 0;
+let selectedId = '';
 const statusClasses = { Open: "open", "In Progress": "progress", Resolved: "resolved" };
 function updateStats() {
   const rows = previewRows();
@@ -109,9 +122,28 @@ function load(start) {
     search.disabled = false;
     const panel = byId('tickets');
     panel.replaceChildren();
+    const list = byId('ticketList');
+    list.replaceChildren();
+    const selections = [];
+    document.querySelectorAll('[data-status]').forEach(card => card.setAttribute('aria-pressed', String(card.dataset.status === byId('filter').value)));
     byId('message').textContent = result.total ? (offset + 1) + '–' + (offset + result.rows.length) + ' of ' + result.total : 'No tickets yet.';
     result.rows.forEach(row => {
+      const select = add(list, 'button', '');
+      select.type = 'button';
+      add(select, 'strong', row[0]);
+      const listBadge = add(select, 'span', '');
+      showBadge(listBadge, row[13]);
+      add(select, 'span', row[9] ? row[9].slice(0, 95) : row[6]).className = 'ticket-meta';
       const article = add(panel, 'article', '');
+      const activate = () => {
+        selectedId = row[0];
+        selections.forEach(item => {
+          item.article.hidden = item.id !== selectedId;
+          item.select.setAttribute('aria-pressed', String(item.id === selectedId));
+        });
+      };
+      select.onclick = activate;
+      selections.push({id: row[0], select, article, activate});
       const title = add(article, 'div', '');
       title.className = 'ticket-head';
       add(title, 'h2', row[0]);
@@ -120,6 +152,7 @@ function load(start) {
       add(article, 'p', [row[1], row[4], row[5], row[6]].filter(Boolean).join(' · ')).className = 'ticket-meta';
       const details = add(article, 'details', '');
       add(details, 'summary', 'Ticket details');
+      details.open = true;
       add(details, 'p', [row[2], row[3], row[7], row[8]].filter(Boolean).join(' · '));
       add(details, 'p', row[9]);
       if (row[10]) add(details, 'p', row[10]);
@@ -169,6 +202,7 @@ function load(start) {
         google.script.run.withSuccessHandler(() => {
           feedback.textContent = 'Saved.';
           showBadge(badge, selectedStatus);
+          showBadge(listBadge, selectedStatus);
           updateStats();
           save.disabled = false;
         }).withFailureHandler(error => {
@@ -177,6 +211,9 @@ function load(start) {
         }).updateTicket(row[0], selectedStatus, notes.value);
       };
     });
+    const active = selections.find(item => item.id === selectedId) || selections[0];
+    if (active) active.activate();
+    else add(list, 'p', 'No matching tickets.');
   }).withFailureHandler(error => {
     byId('message').textContent = error.message || 'Unable to load tickets.';
     byId('refresh').disabled = false;
@@ -188,6 +225,13 @@ byId('filter').onchange = () => { if (!byId('refresh').disabled) load(0); };
 byId('previous').onclick = () => load(Math.max(0, offset - 25));
 byId('next').onclick = () => load(offset + 25);
 byId('refresh').onclick = () => load(offset);
+document.querySelectorAll('[data-status]').forEach(card => {
+  card.onclick = () => {
+    if (byId('refresh').disabled) return;
+    byId('filter').value = byId('filter').value === card.dataset.status ? '' : card.dataset.status;
+    load(0);
+  };
+});
 load(0);
 </script>
 </body>

@@ -97,6 +97,14 @@
       .grid-2 { gap: 0; }
       .field { margin-bottom: 10px; }
     }
+    .support-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+    .support-nav button { padding:9px 8px; border:1px solid var(--primary); border-radius:8px; background:#fff; color:var(--primary-dark); font-weight:700; cursor:pointer; min-height:42px; }
+    .support-nav button[aria-pressed="true"] { background:var(--primary); color:#fff; }
+    .ticket-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:8px 0; padding:0; list-style:none; }
+    .ticket-stages[hidden] { display:none; }
+    .ticket-stages li { padding:5px; text-align:center; border-radius:6px; background:#eef2f8; color:#41516c; font-size:.8rem; }
+    .ticket-stages .complete { background:#dcfce7; color:#166534; }
+    #copyTicket { margin:8px 8px 0 0; width:auto; }
     .ticket-tracker { margin-bottom: 12px; }
     .ticket-tracker summary { cursor: pointer; font-weight: 700; color: var(--primary-dark); }
     .tracker-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
@@ -176,7 +184,11 @@
     </header>
 
     <p class="hint" style="margin:0 0 10px">प्रीव्यू · फक्त नमुना माहिती आणि प्रतिमा वापरा</p>
-    <details class="card ticket-tracker" id="ticketTracker">
+    <nav class="support-nav" aria-label="Support options">
+      <button id="showReport" type="button" aria-controls="reportPanel" aria-pressed="true">तक्रार नोंदवा</button>
+      <button id="showTracking" type="button" aria-controls="ticketTracker" aria-pressed="false">तक्रारीची स्थिती पहा</button>
+    </nav>
+    <details class="card ticket-tracker" id="ticketTracker" hidden>
       <summary id="trackHeading">तक्रारीची स्थिती पहा</summary>
       <form id="trackForm" class="tracker-fields">
         <label for="trackId"><span id="trackLabel">तक्रार क्रमांक</span>
@@ -185,9 +197,10 @@
         <button type="submit" class="btn" id="trackSubmit">स्थिती पहा</button>
       </form>
       <p id="trackResult" role="status"></p>
+      <ol class="ticket-stages" id="ticketStages" hidden></ol>
       <dl id="trackDetails" hidden></dl>
     </details>
-    <section class="card">
+    <section class="card" id="reportPanel">
       <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">तक्रार किंवा सूचना</h2>
       <form id="issueForm">
         <div class="grid-2">
@@ -427,6 +440,19 @@
       en: ["Track your request", "Ticket ID", "Check status", "Received", "In progress", "Resolved", "Ticket not found.", "Enter a valid ticket ID.", "Unable to check status. Please try again."]
     };
     const tracker = document.getElementById("ticketTracker");
+    const reportPanel = document.getElementById("reportPanel");
+    const reportButton = document.getElementById("showReport");
+    const trackingButton = document.getElementById("showTracking");
+    function showPanel(showTracking) {
+      reportPanel.hidden = showTracking;
+      tracker.hidden = !showTracking;
+      tracker.open = showTracking;
+      reportButton.setAttribute("aria-pressed", String(!showTracking));
+      trackingButton.setAttribute("aria-pressed", String(showTracking));
+      if (showTracking) document.getElementById("trackId").focus();
+    }
+    reportButton.onclick = () => showPanel(false);
+    trackingButton.onclick = () => showPanel(true);
     const trackForm = document.getElementById("trackForm");
     const trackId = document.getElementById("trackId");
     const trackSubmit = document.getElementById("trackSubmit");
@@ -437,6 +463,20 @@
     let pendingSubmission = null;
     function renderTracking() {
       const t = tracking[currentLang];
+      reportButton.textContent = {mr:"तक्रार नोंदवा",hi:"शिकायत दर्ज करें",en:"Report an issue"}[currentLang];
+      trackingButton.textContent = t[0];
+      const stages = document.getElementById("ticketStages");
+      stages.replaceChildren();
+      stages.hidden = !(trackingResult >= 3 && trackingResult <= 5);
+      if (!stages.hidden) for (let step = 3; step <= 5; step++) {
+        const item = document.createElement("li");
+        item.textContent = t[step];
+        if (step <= trackingResult) item.className = "complete";
+        if (step === trackingResult) item.setAttribute("aria-current", "step");
+        stages.append(item);
+      }
+      const copy = document.getElementById("copyTicket");
+      if (copy) copy.textContent = {mr:"क्रमांक कॉपी करा",hi:"टिकट नंबर कॉपी करें",en:"Copy ticket ID"}[currentLang];
       document.getElementById("trackHeading").textContent = t[0];
       document.getElementById("trackLabel").textContent = t[1];
       trackSubmit.textContent = t[2];
@@ -684,12 +724,24 @@
         receipt.className = "btn";
         receipt.onclick = () => {
           if (trackSubmit.disabled) return;
-          tracker.open = true;
+          showPanel(true);
           trackId.value = ticketId;
           trackId.focus();
           trackForm.requestSubmit();
         };
-        box.append(document.createElement("br"), receipt);
+        const copy = document.createElement("button");
+        copy.id = "copyTicket";
+        copy.type = "button";
+        copy.className = "btn";
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(ticketId);
+            copy.textContent = {mr:"कॉपी झाला",hi:"कॉपी हो गया",en:"Copied"}[currentLang];
+          } catch {
+            window.prompt({mr:"तक्रार क्रमांक",hi:"टिकट नंबर",en:"Ticket ID"}[currentLang], ticketId);
+          }
+        };
+        box.append(document.createElement("br"), copy, receipt);
         e.target.reset();
         currentAttachment = null;
         renderAttachmentPreview();
