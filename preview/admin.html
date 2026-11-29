@@ -123,12 +123,13 @@ function load(start) {
       add(details, 'p', [row[2], row[3], row[7], row[8]].filter(Boolean).join(' · '));
       add(details, 'p', row[9]);
       if (row[10]) add(details, 'p', row[10]);
-      if (row[11] && row[12]) {
+      if (row[11] && row[12]?.startsWith('https://drive.google.com/')) {
         const link = add(details, 'a', 'Open attachment: ' + row[11]);
         link.href = row[12];
         link.target = '_blank';
         link.rel = 'noopener';
-      } else if (row[11]) {
+      }
+      if (/\.(png|jpe?g|webp)$/i.test(row[11])) {
         const legacy = add(details, 'button', 'Preview saved screenshot');
         legacy.type = 'button';
         const feedback = add(details, 'p', '');

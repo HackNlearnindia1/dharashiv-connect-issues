@@ -102,7 +102,10 @@
     .tracker-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
     .tracker-fields label { flex: 1 1 190px; }
     .tracker-fields .btn { width: auto; }
-    #trackResult { margin-top: 8px; }
+    #trackResult { margin-top: 8px; font-weight: 700; }
+    #trackDetails:not([hidden]) { display: grid; gap: 8px; margin-top: 10px; padding: 12px; background: #f5f8ff; border-radius: 8px; }
+    #trackDetails dt { font-size: .84rem; font-weight: 700; }
+    #trackDetails dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     #trackReceipt { margin-top: 8px; width: auto; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     input[type="text"], input[type="tel"], select, textarea {
@@ -172,7 +175,7 @@
       </div>
     </header>
 
-    <p class="hint" style="margin:0 0 10px">प्रीव्यू · नमुना तक्रार क्रमांक DC-102</p>
+    <p class="hint" style="margin:0 0 10px">प्रीव्यू · फक्त नमुना माहिती आणि प्रतिमा वापरा</p>
     <details class="card ticket-tracker" id="ticketTracker">
       <summary id="trackHeading">तक्रारीची स्थिती पहा</summary>
       <form id="trackForm" class="tracker-fields">
@@ -182,6 +185,7 @@
         <button type="submit" class="btn" id="trackSubmit">स्थिती पहा</button>
       </form>
       <p id="trackResult" role="status"></p>
+      <dl id="trackDetails" hidden></dl>
     </details>
     <section class="card">
       <h2 id="t_form_heading" style="margin-bottom: 14px; font-size: 1.15rem;">तक्रार किंवा सूचना</h2>
@@ -429,6 +433,7 @@
     const trackResult = document.getElementById("trackResult");
     const ticketPattern = /^DC-(?:[0-9]{1,12}|[A-F0-9]{32})$/;
     let trackingResult = null;
+    let trackedTicket = null;
     let pendingSubmission = null;
     function renderTracking() {
       const t = tracking[currentLang];
@@ -438,6 +443,27 @@
       const receipt = document.getElementById("trackReceipt");
       if (receipt) receipt.textContent = t[2];
       trackResult.textContent = trackingResult ? t[trackingResult] : "";
+      const details = document.getElementById("trackDetails");
+      details.replaceChildren();
+      details.hidden = !trackedTicket;
+      if (!trackedTicket) return;
+      const labels = {
+        mr: ["तक्रार क्रमांक","दिनांक","वापरकर्ता प्रकार","तीव्रता","श्रेणी","स्क्रीन किंवा विभाग","डिव्हाइस","तक्रारीचा तपशील","अतिरिक्त माहिती","जोडलेली फाइल","समाधान"],
+        hi: ["टिकट नंबर","तारीख","यूज़र प्रकार","गंभीरता","श्रेणी","स्क्रीन या अनुभाग","डिवाइस","शिकायत का विवरण","अतिरिक्त जानकारी","अटैचमेंट","समाधान"],
+        en: ["Ticket ID","Submitted on","User type","Severity","Categories","Screen or section","Device","Issue description","Additional notes","Attachment","Resolution"]
+      }[currentLang];
+      const fields = ["id","date","role","severity","categories","screen","device","description","remarks","attachmentName","resolution"];
+      fields.forEach((key, index) => {
+        const value = trackedTicket[key];
+        if (typeof value !== "string" || !value.trim()) return;
+        const group = document.createElement("div");
+        const label = document.createElement("dt");
+        const text = document.createElement("dd");
+        label.textContent = labels[index];
+        text.textContent = value;
+        group.append(label, text);
+        details.append(group);
+      });
     }
 
     trackForm.addEventListener("submit", async event => {
@@ -446,12 +472,14 @@
       const id = trackId.value.trim().toUpperCase();
       if (!ticketPattern.test(id)) {
         trackingResult = 7;
+        trackedTicket = null;
         renderTracking();
         return;
       }
       trackSubmit.disabled = true;
       trackId.readOnly = true;
       trackingResult = null;
+      trackedTicket = null;
       renderTracking();
       try {
         const response = await previewRequest(SCRIPT_URL, {
@@ -462,6 +490,7 @@
         });
         if (!response.ok) throw new Error("Tracking failed");
         const data = await response.json();
+        if (data?.status === "ok" && data.ticket?.id === id) trackedTicket = data.ticket;
         const states = new Map([["Open", 3], ["In Progress", 4], ["Resolved", 5]]);
         trackingResult = data.status === "not_found" ? 6 :
           data.status === "ok" ? (states.get(data.ticketStatus) ?? 8) : 8;
@@ -475,6 +504,7 @@
     });
     trackId.addEventListener("input", () => {
       trackingResult = null;
+      trackedTicket = null;
       renderTracking();
     });
 
